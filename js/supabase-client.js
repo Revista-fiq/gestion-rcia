@@ -14,7 +14,8 @@ const BUCKETS = {
   cartas: 'cartas-presentacion',
   conflictos: 'declaraciones-conflicto',
   suplementario: 'material-suplementario',
-  antecedentes: 'antecedentes-editoriales'
+  antecedentes: 'antecedentes-editoriales',
+  correcciones: 'correcciones-autores'
 };
 
 // Limpia un nombre de archivo antes de usarlo como parte de una ruta en
