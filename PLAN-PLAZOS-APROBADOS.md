@@ -1,5 +1,5 @@
 # Correspondencia con el anexo de diciembre 2026
-La matriz config/plazos-editoriales-2026.json recoge todos los plazos del anexo. El archivo no habilita automatizaciones. El calendario candidato es el académico oficial 2026-2027; ratificar su aplicación y cobertura con el comité. La fecha de entrada en vigor permanece sin definir.
+La matriz config/plazos-editoriales-2026.json recoge todos los plazos del anexo. El archivo no habilita automatizaciones. El calendario candidato es el académico oficial 2026-2027; el editor indicó la página institucional como fuente. Aplicar exclusivamente a las siguientes contribuciones, tomando como corte el momento de activación efectiva; conservar los expedientes existentes.
 
 **No ejecutar los scripts preliminares schema_plazos_editoriales.sql y schema_plazos_avisos.sql del PR #3 hasta adecuarlos:** modelan genéricamente solo días hábiles, pero el anexo exige unidades mixtas y eventos precisos. La entrega conjunta ya se desplegó con PR #4.
 
