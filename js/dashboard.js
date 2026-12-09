@@ -169,6 +169,7 @@ async function cargarVistaAutor(userId) {
         ${await renderResultadosAutor(m)}
         ${await renderAntecedentes(m)}
         ${await renderVersiones(m.id)}
+        ${await renderPlazos(m)}
         ${await renderCorrecciones(m)}
       </div>
     `);
@@ -212,6 +213,7 @@ async function cargarVistaRevisor(userId) {
                style="text-decoration:none; display:inline-block;">Ver manuscrito (versión anonimizada)</a>`
           : `<span style="font-size:13px; color:var(--gris-texto);">${a.estado === 'cerrada' ? 'El acceso al archivo de esta asignación está cerrado.' : 'El editor aún no ha subido la versión anonimizada.'}</span>`
         }
+        ${await renderPlazos(m,[],a.id)}
         ${a.estado === 'pendiente' ? `<p>¿Cuenta con disponibilidad para evaluar este manuscrito?</p><button onclick="responderInvitacion('${a.id}',true)">Aceptar invitación</button> <button class="secundario" onclick="responderInvitacion('${a.id}',false)">Declinar invitación</button>` : ''}
         ${a.estado === 'aceptada' && m.archivo_manuscrito_url ? `
           <a href="evaluacion.html?a=${a.id}" class="boton"
@@ -411,6 +413,7 @@ async function cargarVistaEditor() {
         ${await renderConstanciasDescarga(m)}
         ${await renderControlConstancias(m)}
         ${await renderResultadosAutor(m)}
+        ${await renderPlazos(m,asignados)}
         ${await renderCorrecciones(m)}
       </div>
     `);
