@@ -1,0 +1,197 @@
+{
+  "fuente": "Anexo RCIA Tiempos y Acuerdos Reunión-dic 26 v2, secciones 2-7",
+  "aprobacion": "El editor responsable confirmó la aprobación de los tiempos el 9 de diciembre de 2026; el anexo es una propuesta, no un acta.",
+  "vigenteDesde": null,
+  "zonaHoraria": "America/Merida",
+  "inicioConteo": "día siguiente del evento",
+  "vencimiento": "fin del día local",
+  "expedientesAbiertos": "conservar fechas comunicadas; ajuste expreso y notificado",
+  "calendario": {
+    "fuente": "https://uady.mx/assets/Calendario2026_2027.pdf",
+    "tipo": "Calendario académico oficial UADY 2026-2027, página institucional indicada por el editor",
+    "coberturaDesde": "2026-08-06",
+    "coberturaHasta": "2027-08-05",
+    "vacaciones": [
+      {
+        "nombre": "invierno",
+        "desde": "2026-12-21",
+        "hasta": "2026-12-31"
+      },
+      {
+        "nombre": "primavera",
+        "desde": "2027-03-22",
+        "hasta": "2027-04-02"
+      },
+      {
+        "nombre": "verano",
+        "desde": "2027-07-16",
+        "hasta": "2027-08-05"
+      }
+    ],
+    "festivosAislados": "cuentan si son lunes a viernes",
+    "paginaOficial": "https://uady.mx/calendario"
+  },
+  "reglas": [
+    {
+      "id": "acuse",
+      "duracion": 0,
+      "unidad": "inmediato",
+      "inicio": "registro"
+    },
+    {
+      "id": "revision_documental",
+      "duracion": 5,
+      "unidad": "habil",
+      "inicio": "recepcion"
+    },
+    {
+      "id": "pertinencia",
+      "duracion": 5,
+      "unidad": "habil",
+      "inicio": "asignacion_con_expediente_completo"
+    },
+    {
+      "id": "anonimizacion",
+      "duracion": 3,
+      "unidad": "habil",
+      "inicio": "decision_arbitraje"
+    },
+    {
+      "id": "invitacion",
+      "duracion": 5,
+      "unidad": "habil",
+      "inicio": "envio_invitacion",
+      "recordatorio": {
+        "duracion": 3,
+        "unidad": "habil"
+      }
+    },
+    {
+      "id": "dictamen",
+      "duracion": 21,
+      "unidad": "habil",
+      "inicio": "aceptacion_y_disponibilidad_notificada",
+      "recordatorio": {
+        "duracion": 14,
+        "unidad": "habil"
+      },
+      "prorrogaMax": {
+        "duracion": 7,
+        "unidad": "habil"
+      }
+    },
+    {
+      "id": "integracion_primera",
+      "duracion": 5,
+      "unidad": "habil",
+      "inicio": "dictamenes_necesarios_recibidos"
+    },
+    {
+      "id": "comunicacion",
+      "duracion": 0,
+      "unidad": "mismo_dia",
+      "inicio": "ratificacion"
+    },
+    {
+      "id": "primera_decision_meta",
+      "duracion": 8,
+      "unidad": "semana_calendario",
+      "inicio": "expediente_inicial_completo",
+      "orientativo": true
+    },
+    {
+      "id": "primera_decision_estimacion",
+      "duracion": 12,
+      "unidad": "semana_calendario",
+      "inicio": "expediente_inicial_completo",
+      "orientativo": true,
+      "ajusteVacaciones": "comunicar fecha ajustada sin alterar tiempo calendario total"
+    },
+    {
+      "id": "correccion_menor",
+      "duracion": 4,
+      "unidad": "semana_calendario",
+      "inicio": "decision_y_observaciones_completas_comunicadas",
+      "recordatorioAntes": {
+        "duracion": 7,
+        "unidad": "natural"
+      },
+      "prorrogaMax": {
+        "duracion": 2,
+        "unidad": "semana_calendario"
+      }
+    },
+    {
+      "id": "correccion_mayor",
+      "duracion": 6,
+      "unidad": "semana_calendario",
+      "inicio": "decision_y_observaciones_completas_comunicadas",
+      "recordatorioAntes": {
+        "duracion": 7,
+        "unidad": "natural"
+      },
+      "prorrogaMax": {
+        "duracion": 2,
+        "unidad": "semana_calendario"
+      }
+    },
+    {
+      "id": "requerimiento_final",
+      "duracion": 10,
+      "unidad": "habil",
+      "inicio": "notificacion_requerimiento_final"
+    },
+    {
+      "id": "segunda_ronda_meta",
+      "duracion": 4,
+      "unidad": "semana_calendario",
+      "inicio": "correccion_completa_recibida",
+      "orientativo": true
+    },
+    {
+      "id": "verificacion_correccion",
+      "duracion": 5,
+      "unidad": "habil",
+      "inicio": "correccion_completa_recibida"
+    },
+    {
+      "id": "dictamen_adicional",
+      "duracion": 10,
+      "unidad": "natural",
+      "inicio": "aceptacion_y_archivos_disponibles"
+    },
+    {
+      "id": "integracion_adicional",
+      "duracion": 3,
+      "unidad": "habil",
+      "inicio": "dictamen_adicional_recibido"
+    },
+    {
+      "id": "produccion_meta",
+      "duracion": 10,
+      "unidad": "habil",
+      "inicio": "aceptacion_y_documentacion_final_completa",
+      "orientativo": true
+    },
+    {
+      "id": "maquetacion",
+      "duracion": 5,
+      "unidad": "habil",
+      "inicio": "aceptacion_y_documentacion_final_completa"
+    },
+    {
+      "id": "galeras",
+      "duracion": 3,
+      "unidad": "habil",
+      "inicio": "galeras_comunicadas"
+    },
+    {
+      "id": "publicacion",
+      "duracion": 2,
+      "unidad": "habil",
+      "inicio": "galeras_aprobadas"
+    }
+  ],
+  "vencimientos": "alerta y decisión humana; nunca rechazo o desistimiento automático",
+  "entradaEnVigor": "Solo contribuciones registradas a partir de la activación efectiva; no aplicar retroactivamente a expedientes abiertos."
+}

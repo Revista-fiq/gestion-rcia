@@ -70,6 +70,7 @@ async function rpc(name,args) {
 const PORTAL='https://revista-fiq.github.io/gestion-rcia/';
 function editorialMessage(p) {
  const notices={
+  editorial_deadline:['Plazo editorial · '+p.etapa,p.tipo_aviso==='recordatorio'?'Recordatorio de una actividad pendiente.':p.tipo_aviso==='vencimiento'?'El plazo ha llegado a su fecha límite. Consulte el portal y contacte con la coordinación si requiere aclaración.':'Se ha registrado o actualizado una fecha editorial en el portal.'],
   author_receipt:['Envío registrado','Confirmamos la recepción de su manuscrito en el sistema de gestión editorial. El equipo revisará el envío y dará seguimiento al proceso. Este acuse no constituye una aceptación para publicación.'],
   new_submission:['Nuevo manuscrito','Se ha recibido un nuevo manuscrito. Le solicitamos ingresar al panel editorial para revisar la documentación y coordinar su atención.'],
   area_assignment:['Seguimiento editorial','Agradeceremos contar con su apoyo para coordinar la evaluación del manuscrito indicado. En su panel podrá revisar la documentación, verificar la versión anonimizada y asignar revisores. Si no le es posible atenderlo o identifica un conflicto de interés, le agradeceremos comunicárnoslo respondiendo a este correo.'],
@@ -89,6 +90,11 @@ function editorialMessage(p) {
  }
  return {subject:`RCIA-UADY · ${p.folio} · ${subject}`,text:['REVISTA DE CIENCIA E INGENIERÍA APLICADA DE LA UADY','RCIA-UADY · Facultad de Ingeniería Química','Universidad Autónoma de Yucatán','',`Asunto: ${subject}`,'',notice,'',`Folio: ${p.folio}`,`Título: ${p.titulo}`,
  p.event_type==='decision'?`Estado: ${states[p.event_state]||p.event_state}`:'',
+ p.fecha_revision_documental?'Plazo de revisión documental: '+p.fecha_revision_documental+' (5 días hábiles UADY).':'',
+ p.event_type==='editorial_deadline'?'Fecha prevista o límite según etapa: '+p.fecha_limite+' (hora local de Mérida).':'',
+ p.event_type==='editorial_deadline' && ['correccion_menor','correccion_mayor'].includes(p.etapa_id)?'En Mis manuscritos > Entrega de correcciones, adjunte el manuscrito corregido y la hoja de respuesta a revisores.':'',
+ p.event_type==='editorial_deadline' && p.etapa_id==='primera_decision_estimacion'?'Estimación de 8 a 12 semanas desde expediente completo; puede ampliarse por vacaciones o incidencias justificadas. No es una garantía de aceptación.':'',
+ p.event_type==='editorial_deadline'?'El vencimiento no implica rechazo ni desistimiento automático.':'',
  receiptDate,p.event_type==='review_receipt' && p.review_id?`Identificador del dictamen: ${p.review_id}`:'',
  p.event_type==='review_receipt' && p.cc_email?'Copia al editor de área asignado para su seguimiento.':'',
  '',`Portal: ${PORTAL}`,'','Este mensaje no contiene dictámenes ni archivos confidenciales.',
@@ -99,6 +105,9 @@ Deno.serve(async req=>{
  if(!await workerAuthorized(req))return json({error:'unauthorized'},401);
  try {
   if(env('RCIA_MAIL_MODE')!=='live')return json({status:'disabled'});
+  // El SQL de plazos debe instalarse antes de desplegar este worker.
+  // Si el módulo aún no está disponible, no interrumpir los avisos existentes.
+  try { await rpc('rcia_programar_avisos_plazos',{}); } catch(e) { console.warn('programacion_plazos_no_disponible'); }
   let processed=0;
   for(let i=0;i<5;i++){
    const rows=await rpc('rcia_claim_email',{});if(!rows?.length)break;
