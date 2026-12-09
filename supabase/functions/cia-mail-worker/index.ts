@@ -81,7 +81,13 @@ function editorialMessage(p) {
  };
  if(!notices[p.event_type])throw new Error('unknown_event');
  const [subject,notice]=notices[p.event_type];
- const states={en_correccion:'Correcciones solicitadas',aceptado:'Aceptado',rechazado:'Rechazado',publicado:'Publicado',desistido:'Desistido'};
+ const states={en_revision:'En revisión',en_correccion:'Correcciones solicitadas',aceptado:'Aceptado',rechazado:'Rechazado',publicado:'Publicado',desistido:'Desistido'};
+ let plazoTexto='';
+ const plazo=p.plazo_editorial;
+ if(plazo && /^\d{4}-\d{2}-\d{2}$/.test(plazo.vence) && Number.isInteger(plazo.dias_habiles)){
+  const fecha=new Date(plazo.vence+'T12:00:00Z');
+  if(!Number.isNaN(fecha.getTime()))plazoTexto=(plazo.etapa==='en_correccion'?'Fecha límite para entregar correcciones: ':'Fecha prevista de conclusión de la etapa: ')+new Intl.DateTimeFormat('es-MX',{timeZone:'UTC',dateStyle:'long'}).format(fecha)+' ('+plazo.dias_habiles+' días hábiles UADY).';
+ }
  let receiptDate='';
  if(p.event_type==='review_receipt' && p.fecha_entrega){
   const date=new Date(p.fecha_entrega);
@@ -89,6 +95,7 @@ function editorialMessage(p) {
  }
  return {subject:`RCIA-UADY · ${p.folio} · ${subject}`,text:['REVISTA DE CIENCIA E INGENIERÍA APLICADA DE LA UADY','RCIA-UADY · Facultad de Ingeniería Química','Universidad Autónoma de Yucatán','',`Asunto: ${subject}`,'',notice,'',`Folio: ${p.folio}`,`Título: ${p.titulo}`,
  p.event_type==='decision'?`Estado: ${states[p.event_state]||p.event_state}`:'',
+ plazoTexto,p.event_type==='decision' && p.event_state==='en_correccion'?'En el portal, abra Mis manuscritos > Entrega de correcciones y adjunte el manuscrito corregido y la hoja de respuesta a revisores.':'',
  receiptDate,p.event_type==='review_receipt' && p.review_id?`Identificador del dictamen: ${p.review_id}`:'',
  p.event_type==='review_receipt' && p.cc_email?'Copia al editor de área asignado para su seguimiento.':'',
  '',`Portal: ${PORTAL}`,'','Este mensaje no contiene dictámenes ni archivos confidenciales.',
