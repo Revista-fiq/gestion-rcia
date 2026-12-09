@@ -148,14 +148,6 @@ async function cargarVistaAutor(userId) {
       .eq('manuscript_id', m.id)
       .order('fecha', { ascending: true });
 
-    const bloqueCorreccion = m.estado === 'en_correccion' ? `
-      <div class="confidencial" style="margin-top:14px;">
-        <label class="field-label">Subir versión corregida</label>
-        <input type="file" id="nueva-version-${m.id}" accept=".doc,.docx">
-        <button class="secundario" onclick="subirVersionCorregida('${m.id}')">Subir corrección</button>
-      </div>
-    ` : '';
-
     cont.insertAdjacentHTML('beforeend', `
       <div class="tarjeta">
         <div class="tarjeta-cabecera">
@@ -177,66 +169,9 @@ async function cargarVistaAutor(userId) {
         ${await renderResultadosAutor(m)}
         ${await renderAntecedentes(m)}
         ${await renderVersiones(m.id)}
-        ${bloqueCorreccion}
+        ${await renderCorrecciones(m)}
       </div>
     `);
-  }
-}
-
-async function subirVersionCorregida(manuscriptId) {
-  const input = document.getElementById(`nueva-version-${manuscriptId}`);
-  const file = input.files[0];
-  if (!file) { alert('Selecciona el archivo corregido (.docx) antes de subir.'); return; }
-
-  const { data: { session } } = await db.auth.getSession();
-  if (!session) { window.location.href = 'index.html'; return; }
-
-  try {
-    const ruta = `${session.user.id}/${manuscriptId}/${Date.now()}_${sanitizarNombreArchivo(file.name)}`;
-    const { error: errUpload } = await db.storage.from(BUCKETS.manuscritos).upload(ruta, file);
-    if (errUpload) throw new Error(errUpload.message);
-
-    const { data: urlData } = db.storage.from(BUCKETS.manuscritos).getPublicUrl(ruta);
-
-    const { data: versiones } = await db
-      .from('manuscript_versions')
-      .select('numero_version')
-      .eq('manuscript_id', manuscriptId)
-      .order('numero_version', { ascending: false })
-      .limit(1);
-    const siguienteVersion = (versiones && versiones[0] ? versiones[0].numero_version : 1) + 1;
-
-    const { error: errVersion } = await db.from('manuscript_versions').insert({
-      manuscript_id: manuscriptId,
-      numero_version: siguienteVersion,
-      archivo_url: urlData.publicUrl,
-      subido_por: session.user.id,
-      notas: 'Corrección subida por el autor.'
-    });
-    if (errVersion) throw new Error(errVersion.message);
-
-    // Actualiza el archivo activo y limpia el anonimizado anterior (ya no
-    // corresponde a esta versión — el editor deberá volver a anonimizar
-    // antes de reenviar a revisión).
-    const { error: errUpdate } = await db.from('manuscripts').update({
-      archivo_manuscrito_url: urlData.publicUrl,
-      archivo_anonimizado_url: null
-    }).eq('id', manuscriptId);
-    if (errUpdate) throw new Error(errUpdate.message);
-
-    await db.from('status_log').insert({
-      manuscript_id: manuscriptId,
-      estado_anterior: 'en_correccion',
-      estado_nuevo: 'en_correccion',
-      notas: `Versión ${siguienteVersion} subida por el autor con correcciones.`,
-      changed_by: session.user.id
-    });
-
-    alert('Versión corregida subida correctamente. El editor la revisará para continuar el proceso.');
-    cargarVistaAutor(session.user.id);
-
-  } catch (err) {
-    alert('Error al subir la corrección: ' + err.message);
   }
 }
 
@@ -476,6 +411,7 @@ async function cargarVistaEditor() {
         ${await renderConstanciasDescarga(m)}
         ${await renderControlConstancias(m)}
         ${await renderResultadosAutor(m)}
+        ${await renderCorrecciones(m)}
       </div>
     `);
     aplicarFiltroManuscritos();
