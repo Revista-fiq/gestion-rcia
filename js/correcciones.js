@@ -2,25 +2,28 @@
 const correccionesEnCurso = new Set();
 async function renderCorrecciones(m) {
  const editorial = ['editor','editor_area'].includes(rolPanelActual);
- const {data,error} = await db.from('rcia_entregas_correccion').select('*').eq('manuscript_id',m.id).order('fecha',{ascending:false});
+ const {data,error} = await db.from('rcia_entregas_correccion').select('*').eq('manuscript_id',m.id).order('fecha',{ascending:false}).order('id',{ascending:false});
  if(error) return m.estado==='en_correccion' ? '<p class="aviso aviso-info">La entrega de correcciones aún no está habilitada. Contacta a la coordinación editorial.</p>' : '';
- const filas=(data||[]).map(e=>{
+ const entregas=data||[];
+ const folioRevision=numero=>escaparHTML(m.folio+'-R.'+numero);
+ const filas=entregas.map((e,indice)=>{
   const base=SUPABASE_URL+'/storage/v1/object/public/correcciones-autores/';
-  return '<li>'+escaparHTML(formatoFecha(e.fecha))+' · <a href="'+escaparHTML(base+e.ruta_manuscrito)+'">Manuscrito corregido</a> · <a href="'+escaparHTML(base+e.ruta_respuesta)+'">Respuesta a revisores</a></li>';
+  return '<li><strong>'+folioRevision(entregas.length-indice)+'</strong> · '+escaparHTML(formatoFecha(e.fecha))+' · <a href="'+escaparHTML(base+e.ruta_manuscrito)+'">Manuscrito corregido</a> · <a href="'+escaparHTML(base+e.ruta_respuesta)+'">Respuesta a revisores</a></li>';
  }).join('');
  let formulario='';
  if(m.estado==='en_correccion'){
   const {data:rondas,error:err}=await db.from('status_log').select('id,estado_anterior,fecha').eq('manuscript_id',m.id).eq('estado_nuevo','en_correccion').order('fecha',{ascending:false}).order('id',{ascending:false});
   const ronda=(rondas||[]).find(r=>r.estado_anterior!=='en_correccion');
-  const entregada=ronda&&(data||[]).some(e=>e.ronda_id===ronda.id);
+  const entregada=ronda&&entregas.some(e=>e.ronda_id===ronda.id);
   if(err||!ronda) formulario='<p>No se pudo comprobar la ronda. Contacta a coordinación editorial.</p>';
   else if(entregada) formulario='<p class="aviso aviso-ok">Corrección recibida. Pendiente de revisión editorial; no es necesario volver a enviarla.</p>';
   else if(editorial) formulario='<p class="aviso aviso-info">Pendiente de recibir el manuscrito corregido y la respuesta a revisores.</p>';
-  else formulario=`<p>Consulta los resultados de evaluación en esta ficha. Adjunta los dos documentos para completar tu entrega.</p>
+  else formulario=`<p>Revisión <strong>${folioRevision(entregas.length+1)}</strong></p>
+   <p>Consulta los resultados de evaluación en esta ficha. Adjunta los dos documentos para completar tu entrega.</p>
    <label for="corregido-${m.id}">1. Manuscrito corregido (Word)</label><input type="file" id="corregido-${m.id}" accept=".doc,.docx">
    <label for="respuesta-${m.id}">2. Hoja de respuesta a revisores (Word o PDF)</label><input type="file" id="respuesta-${m.id}" accept=".doc,.docx,.pdf">
    <p>Responde punto por punto a las observaciones e indica dónde efectuaste cada cambio o justifica por qué no lo realizaste. Máximo 25 MB por archivo.</p>
-   <button type="button" onclick="entregarCorrecciones('${m.id}','${ronda.id}',this)">Enviar ambos documentos</button><p id="entrega-estado-${m.id}" role="status"></p>`;
+   <button type="button" onclick="entregarCorrecciones('${m.id}','${ronda.id}',this)">Enviar manuscrito corregido</button><p id="entrega-estado-${m.id}" role="status"></p>`;
  } else if(!editorial && m.estado==='dictamen_emitido') formulario='<p>Cuando el editor solicite correcciones, aparecerá aquí el formulario para entregar el manuscrito y la respuesta a revisores.</p>';
  return filas||formulario ? '<section style="margin:18px 0;padding:16px;border:2px solid #496b8a;border-radius:8px;"><h3>Entrega de correcciones</h3>'+formulario+(filas?'<h4>Historial de entregas</h4><ul>'+filas+'</ul>':'')+'</section>':'';
 }
